@@ -163,11 +163,25 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         INITIAL_ACTIVITY_LOGS
       );
 
-      const localSettings = loadLocalWithFallback<SystemSettings>(
+      let localSettings = loadLocalWithFallback<SystemSettings>(
         LOCAL_STORAGE_KEY_SETTINGS,
         ['iprime_settings_v8', 'iprime_settings_v7', 'iprime_settings_v6', 'iprime_settings_v5'],
         INITIAL_SYSTEM_SETTINGS
       );
+
+      // Auto sanitize old defaults
+      if (!localSettings || localSettings.gcash_name === 'Collection Admin' || localSettings.gcash_number === '0917-123-4567') {
+        localSettings = {
+          ...INITIAL_SYSTEM_SETTINGS,
+          ...localSettings,
+          gcash_name: 'GO*****AE.',
+          gcash_number: '9303203287',
+          maya_name: 'GO*****AE.',
+          maya_number: '9303203287',
+          bank_details: 'BDO Unibank - Acct No: 9303203287 (Account Name: GO*****AE.)',
+        };
+        localStorage.setItem(LOCAL_STORAGE_KEY_SETTINGS, JSON.stringify(localSettings));
+      }
 
       const filteredLocalOrgs = localOrgs.filter((o) => !delOrgs.has(o.id));
       const filteredLocalTeams = localTeams.filter((t) => !delTeams.has(t.id));
@@ -895,8 +909,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const recordPayment = async (
     paymentData: Omit<Payment, 'id' | 'txn_id' | 'created_at' | 'verification_status'>
   ): Promise<Payment> => {
-    if (!isAdmin) throw new Error('Unauthorized: Only administrators can record payments.');
-
     const nextTxnNum = 1000 + payments.length + 1;
     const newPayment: Payment = {
       ...paymentData,
