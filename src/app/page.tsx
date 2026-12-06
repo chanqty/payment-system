@@ -12,7 +12,7 @@ import { ReceiptViewerModal } from '@/components/payments/ReceiptViewerModal';
 import { OrganizationFormModal } from '@/components/organizations/OrganizationFormModal';
 import { TeamFormModal } from '@/components/teams/TeamFormModal';
 import { ConfirmModal } from '@/components/common/ConfirmModal';
-import { Payment, Organization } from '@/types';
+import { Payment, Organization, Team } from '@/types';
 import { Clock, PlusCircle, Building2, ChevronRight, ShieldCheck, UserCheck, Layers } from 'lucide-react';
 import Link from 'next/link';
 
@@ -22,6 +22,7 @@ export default function DashboardPage() {
     teams,
     payments,
     deleteOrganization,
+    deleteTeam,
     isAdmin,
     overallStats,
     allOrganizationStats,
@@ -36,6 +37,7 @@ export default function DashboardPage() {
   const [isCreateOrgModalOpen, setIsCreateOrgModalOpen] = useState(false);
   const [orgToEdit, setOrgToEdit] = useState<Organization | null>(null);
   const [orgToDelete, setOrgToDelete] = useState<Organization | null>(null);
+  const [teamToDelete, setTeamToDelete] = useState<Team | null>(null);
 
   const pendingPayments = payments.filter((p) => p.verification_status === 'PENDING');
 
@@ -43,6 +45,13 @@ export default function DashboardPage() {
     if (orgToDelete) {
       await deleteOrganization(orgToDelete.id);
       setOrgToDelete(null);
+    }
+  };
+
+  const handleDeleteTeamConfirm = async () => {
+    if (teamToDelete) {
+      await deleteTeam(teamToDelete.id);
+      setTeamToDelete(null);
     }
   };
 
@@ -152,6 +161,7 @@ export default function DashboardPage() {
                 setIsCreateOrgModalOpen(true);
               }}
               onDelete={(o) => setOrgToDelete(o)}
+              onDeleteTeam={(t) => setTeamToDelete(t)}
             />
           ))}
         </div>
@@ -197,6 +207,15 @@ export default function DashboardPage() {
         confirmLabel="Delete Organization"
         onConfirm={handleDeleteOrgConfirm}
         onClose={() => setOrgToDelete(null)}
+      />
+
+      <ConfirmModal
+        isOpen={!!teamToDelete}
+        title="Delete Team"
+        message={`Are you sure you want to delete team "${teamToDelete?.name}"? All member roster records under this team will be removed.`}
+        confirmLabel="Delete Team"
+        onConfirm={handleDeleteTeamConfirm}
+        onClose={() => setTeamToDelete(null)}
       />
     </div>
   );

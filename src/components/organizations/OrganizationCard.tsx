@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useApp } from '@/context/AppContext';
-import { Organization, OrganizationStats } from '@/types';
+import { Organization, Team } from '@/types';
 import { StatusBadge } from '@/components/common/Badge';
 import {
   ShieldAlert,
@@ -16,6 +16,7 @@ import {
   ChevronRight,
   TrendingUp,
   Layers,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -23,12 +24,14 @@ interface OrganizationCardProps {
   organization: Organization;
   onEdit?: (org: Organization) => void;
   onDelete?: (org: Organization) => void;
+  onDeleteTeam?: (team: Team) => void;
 }
 
 export const OrganizationCard: React.FC<OrganizationCardProps> = ({
   organization,
   onEdit,
   onDelete,
+  onDeleteTeam,
 }) => {
   const { getOrganizationStats, teams, systemSettings, isAdmin } = useApp();
   const stats = getOrganizationStats(organization.id);
@@ -37,11 +40,6 @@ export const OrganizationCard: React.FC<OrganizationCardProps> = ({
   if (!stats) return null;
 
   const orgTeams = teams.filter((t) => t.organization_id === organization.id);
-  const percentCollected =
-    stats.totalPayable > 0
-      ? Math.min(100, Math.round((stats.totalCollected / stats.totalPayable) * 100))
-      : 0;
-
   const hasUnpaidBalance = stats.remainingBalance > 0;
 
   return (
@@ -178,14 +176,30 @@ export const OrganizationCard: React.FC<OrganizationCardProps> = ({
               <span className="text-[11px] text-slate-400 italic">No assigned teams</span>
             ) : (
               orgTeams.map((t) => (
-                <Link
-                  key={t.id}
-                  href={`/teams/${t.id}`}
-                  className="px-2.5 py-1 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200/60 transition-colors flex items-center gap-1"
-                >
-                  <span>{t.name}</span>
-                  <ChevronRight className="w-3 h-3 text-slate-400" />
-                </Link>
+                <div key={t.id} className="inline-flex items-center gap-1 bg-slate-100 rounded-xl p-0.5 border border-slate-200/70 hover:border-indigo-300 transition-colors">
+                  <Link
+                    href={`/teams/${t.id}`}
+                    className="px-2.5 py-1 text-slate-800 text-[11px] font-bold flex items-center gap-1 hover:text-indigo-600 transition-colors"
+                  >
+                    <span>{t.name}</span>
+                    <ChevronRight className="w-3 h-3 text-slate-400" />
+                  </Link>
+
+                  {isAdmin && onDeleteTeam && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onDeleteTeam(t);
+                      }}
+                      className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-100 rounded-lg transition-colors"
+                      title={`Delete team "${t.name}"`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
               ))
             )}
           </div>
