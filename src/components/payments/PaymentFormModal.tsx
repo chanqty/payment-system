@@ -12,6 +12,23 @@ interface PaymentFormModalProps {
   defaultMemberId?: string;
 }
 
+// Helpers for thousand comma formatting
+const formatWithCommas = (val: string | number): string => {
+  if (val === undefined || val === null || val === '') return '';
+  const clean = val.toString().replace(/[^0-9.]/g, '');
+  if (!clean) return '';
+  const parts = clean.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.length > 1 ? `${parts[0]}.${parts[1].slice(0, 2)}` : parts[0];
+};
+
+const parseRawNumber = (formattedVal: string): number => {
+  if (!formattedVal) return 0;
+  const clean = formattedVal.replace(/,/g, '');
+  const num = parseFloat(clean);
+  return isNaN(num) ? 0 : num;
+};
+
 export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
   isOpen,
   onClose,
@@ -45,34 +62,12 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
     if (memberId) {
       const mem = members.find((m) => m.id === memberId);
       if (mem && !amount) {
-        setAmount(mem.amount_due ? mem.amount_due.toString() : '');
+        setAmount(mem.amount_due ? formatWithCommas(mem.amount_due) : '');
       }
     }
   }, [memberId, members, amount]);
 
   if (!isOpen) return null;
-
-  if (!isAdmin) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div className="w-full max-w-sm bg-white rounded-3xl p-6 border border-slate-200 text-center space-y-4 shadow-xl">
-          <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl w-12 h-12 mx-auto flex items-center justify-center border border-amber-200">
-            <AlertCircle className="w-6 h-6" />
-          </div>
-          <h3 className="font-extrabold text-slate-900 text-base">Admin Authentication Required</h3>
-          <p className="text-xs text-slate-500 leading-relaxed font-medium">
-            Guest users can view member balances & payment records for transparency, but cannot submit or record payments. Please login as Administrator.
-          </p>
-          <button
-            onClick={onClose}
-            className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors"
-          >
-            Close Window
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -102,8 +97,8 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
       setErrorMsg('Please select a member.');
       return;
     }
-    const numAmount = parseFloat(amount);
-    if (isNaN(numAmount) || numAmount <= 0) {
+    const numAmount = parseRawNumber(amount);
+    if (numAmount <= 0) {
       setErrorMsg('Please enter a valid payment amount greater than 0.');
       return;
     }
@@ -123,14 +118,16 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
         receipt_url: receiptUrl || undefined,
       });
 
-      setSuccessMsg(`Payment recorded! TXN ID: ${result.txn_id} (Status: PENDING VERIFICATION)`);
+      setSuccessMsg(
+        `Payment submitted! TXN ID: ${result.txn_id} (Status: PENDING ADMIN VERIFICATION)`
+      );
       setTimeout(() => {
         setIsSubmitting(false);
         setSuccessMsg('');
         onClose();
-      }, 1500);
+      }, 1800);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to record payment');
+      setErrorMsg(err.message || 'Failed to submit payment');
       setIsSubmitting(false);
     }
   };
@@ -140,12 +137,12 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
       <div className="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-8">
         <div className="flex items-center justify-between p-6 border-b border-slate-100 bg-slate-50/50">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-blue-100 text-blue-600 rounded-2xl">
+            <div className="p-2.5 bg-emerald-100 text-emerald-600 rounded-2xl">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-extrabold text-slate-900 text-base">Record New Payment</h3>
-              <p className="text-xs text-slate-500">Initial status will be PENDING VERIFICATION</p>
+              <h3 className="font-extrabold text-slate-900 text-base">Submit Payment for Verification</h3>
+              <p className="text-xs text-slate-500">Submitted payments will be queued for Admin verification</p>
             </div>
           </div>
           <button
@@ -188,7 +185,7 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
               <option value="">-- Choose Team --</option>
               {teams.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name} {t.amount_per_member ? `(₱${t.amount_per_member} / member)` : ''}
+                  {t.name} {t.amount_per_member ? `(Target: ₱${formatWithCommas(t.amount_per_member)})` : ''}
                 </option>
               ))}
             </select>
@@ -209,7 +206,7 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
               <option value="">-- Choose Member --</option>
               {filteredMembers.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.full_name} (Due: ₱{m.amount_due})
+                  {m.full_name} (Balance Due: ₱{formatWithCommas(m.amount_due)})
                 </option>
               ))}
             </select>
@@ -226,12 +223,10 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
                   {systemSettings.currency_symbol}
                 </span>
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="0.00"
+                  type="text"
+                  placeholder="e.g. 1,000"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => setAmount(formatWithCommas(e.target.value))}
                   required
                   className="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 />
@@ -349,7 +344,7 @@ export const PaymentFormModal: React.FC<PaymentFormModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl shadow-md shadow-blue-500/20 transition-all disabled:opacity-50"
+              className="px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-xl shadow-md shadow-emerald-500/20 transition-all disabled:opacity-50"
             >
               {isSubmitting ? 'Submitting...' : 'Submit Payment'}
             </button>

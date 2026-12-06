@@ -109,7 +109,6 @@ export const MemberTable: React.FC<MemberTableProps> = ({
               </tr>
             ) : (
               filtered.map((m) => {
-                // Color initials circle
                 const initials = m.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
                 return (
                   <tr key={m.id} className="hover:bg-slate-50/80 transition-colors">
@@ -163,20 +162,14 @@ export const MemberTable: React.FC<MemberTableProps> = ({
 
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        {isAdmin ? (
-                          <button
-                            onClick={() => onRecordPaymentForMember && onRecordPaymentForMember(m)}
-                            className="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold flex items-center gap-1 transition-colors shadow-sm"
-                            title="Record Payment"
-                          >
-                            <CreditCard className="w-3.5 h-3.5" />
-                            <span>Pay</span>
-                          </button>
-                        ) : (
-                          <span className="text-[10px] text-slate-400 font-semibold px-2 py-1 bg-slate-100 rounded-lg">
-                            Read-Only Balance
-                          </span>
-                        )}
+                        <button
+                          onClick={() => onRecordPaymentForMember && onRecordPaymentForMember(m)}
+                          className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold flex items-center gap-1 transition-colors shadow-sm"
+                          title="Submit Payment for this Member"
+                        >
+                          <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Pay</span>
+                        </button>
 
                         {isAdmin && (
                           <>
@@ -255,18 +248,13 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                 </span>
 
                 <div className="flex items-center gap-2">
-                  {isAdmin ? (
-                    <button
-                      onClick={() => onRecordPaymentForMember && onRecordPaymentForMember(m)}
-                      className="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm"
-                    >
-                      <CreditCard className="w-3.5 h-3.5" /> Record Payment
-                    </button>
-                  ) : (
-                    <span className="text-[10px] text-slate-400 font-semibold px-2 py-1 bg-slate-100 rounded-lg">
-                      Read-Only
-                    </span>
-                  )}
+                  <button
+                    onClick={() => onRecordPaymentForMember && onRecordPaymentForMember(m)}
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm"
+                  >
+                    <CreditCard className="w-3.5 h-3.5" /> Submit Payment
+                  </button>
+
                   {isAdmin && (
                     <button
                       onClick={() => onEditMember && onEditMember(m)}

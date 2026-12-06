@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { AdminLoginModal } from './AdminLoginModal';
+import { PaymentFormModal } from '@/components/payments/PaymentFormModal';
 import { IprimeLogo } from '@/components/common/IprimeLogo';
 import {
   ShieldCheck,
@@ -24,6 +25,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
   const { isAdmin, logoutAdmin, systemSettings, allMembersWithStats, teams, payments } = useApp();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSubmitPaymentModalOpen, setIsSubmitPaymentModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
@@ -183,17 +185,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
           </div>
 
           {/* Right Action & Auth State */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            {/* Submit Payment Trigger for Guests & Members */}
+            <button
+              onClick={() => setIsSubmitPaymentModalOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-md shadow-emerald-600/20 transition-all active:scale-95 shrink-0"
+              title="Submit a Payment for Admin Verification"
+            >
+              <CreditCard className="w-4 h-4 text-emerald-100" />
+              <span>Submit Payment</span>
+            </button>
+
             {isAdmin ? (
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-full text-xs font-bold shadow-sm">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  Admin Mode
+                  Admin
                 </span>
                 <button
                   onClick={logoutAdmin}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white hover:bg-rose-950/80 rounded-xl border border-slate-700 transition-all shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white hover:bg-rose-950/80 rounded-xl border border-slate-700 transition-all shadow-sm"
                   title="Logout Admin Session"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -201,16 +213,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-800 text-slate-300 border border-slate-700 rounded-full text-xs font-semibold">
-                  <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                  Guest Mode <span className="hidden sm:inline text-slate-400 text-[11px] font-normal">(Read-Only)</span>
-                </span>
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => setIsLoginModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-500 hover:from-indigo-500 hover:to-blue-500 active:scale-95 rounded-xl shadow-md shadow-indigo-500/30 transition-all"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl shadow-sm transition-all"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-100" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
                   <span>Admin Login</span>
                 </button>
               </div>
@@ -221,6 +229,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
 
       {/* Admin Login Modal */}
       <AdminLoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
+
+      {/* Guest & Admin Payment Submission Modal */}
+      <PaymentFormModal
+        isOpen={isSubmitPaymentModalOpen}
+        onClose={() => setIsSubmitPaymentModalOpen(false)}
+      />
     </>
   );
 };
