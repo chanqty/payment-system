@@ -18,6 +18,11 @@ import {
   List,
   User,
   TrendingDown,
+  Copy,
+  Check,
+  Upload,
+  X,
+  Smartphone,
 } from 'lucide-react';
 
 interface MemberTableProps {
@@ -56,6 +61,8 @@ const PlayerPaymentCard: React.FC<{
 
   const [quickAmount, setQuickAmount] = useState('');
   const [quickRef, setQuickRef] = useState('');
+  const [quickReceiptUrl, setQuickReceiptUrl] = useState('');
+  const [copiedGcash, setCopiedGcash] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState('');
 
@@ -65,6 +72,28 @@ const PlayerPaymentCard: React.FC<{
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+  const handleCopyGcash = () => {
+    const numToCopy = systemSettings.gcash_number || '9303203287';
+    navigator.clipboard.writeText(numToCopy);
+    setCopiedGcash(true);
+    setTimeout(() => setCopiedGcash(false), 2000);
+  };
+
+  const handleQuickFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Image receipt size must be under 5MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setQuickReceiptUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleQuickSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,10 +111,12 @@ const PlayerPaymentCard: React.FC<{
         reference_number: quickRef.trim() || `GCASH-${Date.now().toString().slice(-6)}`,
         payment_date: new Date().toISOString().split('T')[0],
         notes: 'In-Card Player Direct Submission',
+        receipt_url: quickReceiptUrl || undefined,
       });
 
       setQuickAmount('');
       setQuickRef('');
+      setQuickReceiptUrl('');
       setFeedbackMsg('Payment Submitted! Status: PENDING APPROVAL (Requires Admin Approval).');
       setTimeout(() => setFeedbackMsg(''), 4000);
     } catch (err: any) {
@@ -175,6 +206,32 @@ const PlayerPaymentCard: React.FC<{
           </div>
         </div>
 
+        {/* GCash Information Box with 1-Click Copy */}
+        <div className="p-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-2xl space-y-2 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-100 flex items-center gap-1.5">
+              <Smartphone className="w-3.5 h-3.5 text-blue-200" /> GCash Payment Details
+            </span>
+            <span className="px-2 py-0.5 bg-white/20 text-white text-[9px] font-extrabold rounded-full backdrop-blur-md">
+              Official GCash
+            </span>
+          </div>
+          <div className="flex items-center justify-between bg-black/20 p-2 rounded-xl text-xs backdrop-blur-sm border border-white/10 gap-2">
+            <div>
+              <div className="text-[9px] text-blue-200 font-bold uppercase">Name: <span className="text-white font-extrabold">{systemSettings.gcash_name || 'GO*****AE.'}</span></div>
+              <div className="text-[11px] font-black font-mono text-white tracking-wider">{systemSettings.gcash_number || '9303203287'}</div>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyGcash}
+              className="px-2.5 py-1.5 bg-white text-blue-800 hover:bg-blue-50 rounded-lg text-[10px] font-extrabold flex items-center gap-1 shadow transition-all active:scale-95 shrink-0"
+            >
+              {copiedGcash ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-blue-700" />}
+              <span>{copiedGcash ? 'Copied!' : 'Copy GCash'}</span>
+            </button>
+          </div>
+        </div>
+
         {/* In-Card Direct Quick Payment Inputs */}
         <form onSubmit={handleQuickSubmit} className="space-y-3 pt-1">
           <div className="space-y-1">
@@ -201,11 +258,47 @@ const PlayerPaymentCard: React.FC<{
             </label>
             <input
               type="text"
-              placeholder="GCash / Maya / Bank / Cash"
+              placeholder="GCash Ref e.g. 8839201"
               value={quickRef}
               onChange={(e) => setQuickRef(e.target.value)}
               className="w-full py-2.5 px-3.5 bg-slate-50/90 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
             />
+          </div>
+
+          {/* Receipt Proof Screenshot Upload */}
+          <div className="space-y-1">
+            <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
+              Upload Receipt Image (Proof of Payment)
+            </label>
+            {quickReceiptUrl ? (
+              <div className="relative inline-block mt-1">
+                <img
+                  src={quickReceiptUrl}
+                  alt="Receipt Proof"
+                  className="h-20 object-contain rounded-xl border border-slate-200 shadow-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setQuickReceiptUrl('')}
+                  className="absolute -top-1.5 -right-1.5 p-1 bg-rose-500 text-white rounded-full hover:bg-rose-600 shadow"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ) : (
+              <label className="cursor-pointer border-2 border-dashed border-slate-200 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/50 p-2.5 rounded-xl text-center flex items-center justify-center gap-2 transition-all group">
+                <Upload className="w-4 h-4 text-slate-400 group-hover:text-indigo-600" />
+                <span className="text-xs font-bold text-slate-600 group-hover:text-indigo-700">
+                  Attach Receipt Screenshot Image
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleQuickFileChange}
+                  className="hidden"
+                />
+              </label>
+            )}
           </div>
 
           <button

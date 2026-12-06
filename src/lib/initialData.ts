@@ -21,9 +21,9 @@ export const INITIAL_ACTIVITY_LOGS: ActivityLog[] = [
 export const INITIAL_SYSTEM_SETTINGS: SystemSettings = {
   currency_symbol: '₱',
   organization_name: 'IPRIME SPORTSWEAR',
-  gcash_number: '0917-123-4567',
-  gcash_name: 'Collection Admin',
-  maya_number: '0917-123-4567',
-  maya_name: 'Collection Admin',
-  bank_details: 'BDO Unibank - Acct No: 1234-5678-9012 (Account Name: Collection Admin)',
+  gcash_number: '9303203287',
+  gcash_name: 'GO*****AE.',
+  maya_number: '9303203287',
+  maya_name: 'GO*****AE.',
+  bank_details: 'BDO Unibank - Acct No: 9303203287 (Account Name: GO*****AE.)',
 };
