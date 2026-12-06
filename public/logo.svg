@@ -1,0 +1,53 @@
+<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="silverGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="20%" stop-color="#cbd5e1" />
+      <stop offset="50%" stop-color="#ffffff" />
+      <stop offset="80%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="redGlossGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff1e1e" />
+      <stop offset="35%" stop-color="#f43f5e" />
+      <stop offset="70%" stop-color="#e11d48" />
+      <stop offset="100%" stop-color="#9f1239" />
+    </linearGradient>
+    <linearGradient id="darkGlossGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <pattern id="carbonPattern" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="3" height="3" fill="#1e293b" />
+      <rect x="3" width="3" height="3" fill="#0f172a" />
+      <rect y="3" width="3" height="3" fill="#0f172a" />
+      <rect x="3" y="3" width="3" height="3" fill="#1e293b" />
+    </pattern>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="100" cy="100" r="97" fill="#e11d48" />
+  <circle cx="100" cy="100" r="93" fill="#090d16" />
+  <circle cx="100" cy="100" r="89" stroke="url(#silverGradient)" stroke-width="7" />
+  <circle cx="100" cy="100" r="82" fill="#020617" />
+  <circle cx="100" cy="100" r="78" fill="url(#carbonPattern)" stroke="#475569" stroke-width="2" />
+  <circle cx="100" cy="100" r="62" stroke="url(#silverGradient)" stroke-width="4.5" />
+
+  <path d="M 55 108 L 132 108 L 112 148 L 35 148 Z" fill="url(#darkGlossGradient)" stroke="url(#silverGradient)" stroke-width="3.5" />
+  <path d="M 68 50 L 165 50 L 125 115 L 28 115 Z" fill="url(#redGlossGradient)" stroke="#ffffff" stroke-width="4" />
+  <path d="M 68 50 L 165 50 L 140 85 L 50 85 Z" fill="url(#sheen)" opacity="0.4" />
+
+  <path id="textArcTop" d="M 30,100 A 70,70 0 1,1 170,100" fill="none" />
+  <path id="textArcBottom" d="M 170,100 A 70,70 0 0,1 30,100" fill="none" />
+
+  <text fill="#ffffff" font-size="13" font-weight="900" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="2">
+    <textPath href="#textArcTop" startOffset="50%" text-anchor="middle">IPRIME</textPath>
+  </text>
+  <text fill="#ffffff" font-size="8.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="1.5">
+    <textPath href="#textArcBottom" startOffset="50%" text-anchor="middle">APPAREL • SPORTS</textPath>
+  </text>
+</svg>
